@@ -326,3 +326,23 @@ def test_stale_percentages_and_headline_use_the_label_gray(wx_app, monkeypatch):
     drawn = paint_and_record(view, monkeypatch)
     assert drawn["10%"] == (LABEL_GRAY, True)
     assert drawn["66% used"] == (LABEL_GRAY, True)
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS drops the window level")
+def test_display_change_reasserts_stay_on_top(frame, monkeypatch):
+    # Reattaching a monitor leaves the strip below other windows on macOS.
+    # wx only pushes the level to the OS when the style actually changes, so
+    # the handler has to take STAY_ON_TOP off and put it back.
+    toggled = []
+    real_toggle = frame.ToggleWindowStyle
+
+    def recording_toggle(flag):
+        toggled.append(flag)
+        return real_toggle(flag)
+
+    monkeypatch.setattr(frame, "ToggleWindowStyle", recording_toggle)
+
+    frame.ProcessEvent(wx.DisplayChangedEvent())
+
+    assert toggled == [wx.STAY_ON_TOP, wx.STAY_ON_TOP]
+    assert frame.GetWindowStyleFlag() & wx.STAY_ON_TOP

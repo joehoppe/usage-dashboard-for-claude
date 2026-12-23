@@ -76,6 +76,7 @@ class QuotaFrame(wx.Frame):
         self.Bind(wx.EVT_CLOSE, self._handle_close)
         self.Bind(wx.EVT_SIZE, self._on_size)
         self.Bind(wx.EVT_DPI_CHANGED, self._on_dpi_changed)
+        self.Bind(wx.EVT_DISPLAY_CHANGED, self._on_display_changed)
         self.Bind(wx.EVT_CONTEXT_MENU, self._show_context_menu)
         self.panel.Bind(wx.EVT_CONTEXT_MENU, self._show_context_menu)
         self.panel.Bind(wx.EVT_LEFT_DOWN, self._on_left_down)
@@ -219,6 +220,17 @@ class QuotaFrame(wx.Frame):
         self.panel.rescale()
         if self._view is not None:
             self.show_view(self._view)
+
+    def _on_display_changed(self, event: wx.DisplayChangedEvent) -> None:
+        # A monitor was attached or removed. macOS can leave the strip at
+        # the normal window level afterwards, so other windows cover it.
+        # wx only pushes the level to the OS when the style changes, so
+        # setting the same style again does nothing: take the flag off and
+        # put it back.
+        event.Skip()
+        if sys.platform == "darwin":
+            self.ToggleWindowStyle(wx.STAY_ON_TOP)
+            self.ToggleWindowStyle(wx.STAY_ON_TOP)
 
     def _on_size(self, event: wx.SizeEvent) -> None:
         event.Skip()  # the sizer still lays out the panel
