@@ -68,9 +68,11 @@ The **↻** button invokes `claude -p "/usage"` to refresh Claude Code's quota
 cache on demand. This is useful when the strip shows "No quota data cached
 yet". While the refresh runs, ↻ dims and the header says "refreshing…". If the
 refresh fails, an amber line at the bottom of the strip says why: "Refresh
-failed: claude not found", "Refresh failed: timed out", or "Refresh failed:
-claude exited with an error". The line stays until a refresh succeeds;
-background updates do not clear it.
+failed: claude not found", "Refresh failed: timed out", "Refresh failed:
+claude exited with an error", or "Refresh failed: quota not updated (logged
+out?)". The last one means `claude` ran but fetched nothing, most often because
+it is logged out. The line stays until a refresh succeeds; background updates
+do not clear it.
 To find `claude`, the app looks on its `PATH` and then in `~/.local/bin`
 (`%USERPROFILE%\.local\bin` on Windows), where the native installer puts it;
 `claude_executable` in config.toml overrides both. Each failure is also

@@ -23,7 +23,7 @@ from pathlib import Path
 
 import wx
 
-from claude_usage.infrastructure.claude_cli import RefreshOutcome
+from claude_usage.application.ports import RefreshOutcome
 from claude_usage.ui.app.frame import QuotaFrame
 from claude_usage.ui.app.presenter import BarView, QuotaView
 from claude_usage.ui.app.refresh import outcome_notice
@@ -31,7 +31,12 @@ from claude_usage.ui.app.refresh import outcome_notice
 # Long enough for the window server to map and paint a new frame.
 _SETTLE_MS = 500
 
-_FAILURES = (RefreshOutcome.NOT_FOUND, RefreshOutcome.TIMED_OUT, RefreshOutcome.FAILED)
+_FAILURES = (
+    RefreshOutcome.NOT_FOUND,
+    RefreshOutcome.TIMED_OUT,
+    RefreshOutcome.FAILED,
+    RefreshOutcome.NOT_UPDATED,
+)
 
 
 def _bar(label: str, percent: int, severity: str, active: bool) -> BarView:

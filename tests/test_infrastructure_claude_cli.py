@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
+from claude_usage.application.ports import RefreshOutcome
 from claude_usage.infrastructure.claude_cli import (
     ClaudeCliRefresher,
     ClaudeNotFound,
-    RefreshOutcome,
     resolve_claude,
 )
 

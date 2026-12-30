@@ -5,11 +5,14 @@ QuotaFrame -> wx.MainLoop. Config is read once at startup, not per poll.
 from __future__ import annotations
 
 import argparse
+import logging
 import os
 from pathlib import Path
 
 import wx
 
+from claude_usage.application.ports import Config
+from claude_usage.application.refresh import RefreshQuota
 from claude_usage.application.usage import UsageService
 from claude_usage.infrastructure.claude_cli import ClaudeCliRefresher
 from claude_usage.infrastructure.claude_json import ClaudeJsonQuotaSource
@@ -75,6 +78,21 @@ def _enable_dark_titlebar(app: wx.App) -> bool:
     return set_appearance(wx.App.Appearance.Dark) == wx.App.AppearanceResult.Ok  # type: ignore[attr-defined]
 
 
+def _build_refresher(config: Config, path: Path | None, log: logging.Logger) -> RefreshQuota:
+    return RefreshQuota(
+        ClaudeCliRefresher(
+            executable=config.claude_executable,
+            timeout_seconds=config.refresh_timeout_seconds,
+            log=log,
+        ),
+        # Its own source, not the poller's: this one runs on the refresh worker
+        # thread, and the two threads must not share _last_error_detail.
+        ClaudeJsonQuotaSource(path),
+        SystemClock(),
+        log=log,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     # Before anything can create a window: the taskbar button takes its icon
     # from the process AppUserModelID, and that is read once, at creation.
@@ -109,10 +127,8 @@ def main(argv: list[str] | None = None) -> int:
         frame.show_view(view)
 
     worker = RefreshWorker(
-        ClaudeCliRefresher(
-            executable=config.claude_executable,
-            timeout_seconds=config.refresh_timeout_seconds,
-            log=open_refresh_log(default_log_path(os.environ, Path.home())),
+        _build_refresher(
+            config, args.path, open_refresh_log(default_log_path(os.environ, Path.home()))
         ),
         read_view=poller.refresh_once,
         deliver=deliver,

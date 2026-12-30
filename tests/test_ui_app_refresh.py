@@ -5,7 +5,7 @@ imports the wx module (for the call_after default); no widget is created.
 
 import threading
 
-from claude_usage.infrastructure.claude_cli import RefreshOutcome
+from claude_usage.application.ports import RefreshOutcome
 from claude_usage.ui.app.refresh import (
     HELP_DIALOG_MESSAGE,
     HELP_DIALOG_TITLE,
@@ -125,6 +125,9 @@ def test_outcome_notice_maps_failures_and_clears_success():
     assert outcome_notice(RefreshOutcome.NOT_FOUND) == "Refresh failed: claude not found"
     assert outcome_notice(RefreshOutcome.TIMED_OUT) == "Refresh failed: timed out"
     assert outcome_notice(RefreshOutcome.FAILED) == ("Refresh failed: claude exited with an error")
+    assert outcome_notice(RefreshOutcome.NOT_UPDATED) == (
+        "Refresh failed: quota not updated (logged out?)"
+    )
 
 
 def test_every_outcome_has_a_notice_entry():
