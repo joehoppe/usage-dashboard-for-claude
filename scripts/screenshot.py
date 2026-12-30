@@ -23,7 +23,7 @@ from pathlib import Path
 
 import wx
 
-from claude_usage.infrastructure.claude_cli import RefreshOutcome
+from claude_usage.application.ports import RefreshOutcome
 from claude_usage.ui.app.frame import QuotaFrame
 from claude_usage.ui.app.presenter import BarView, QuotaView
 from claude_usage.ui.app.refresh import outcome_notice

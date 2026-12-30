@@ -11,7 +11,7 @@ from typing import Any
 
 import wx
 
-from claude_usage.infrastructure.claude_cli import QuotaRefresher, RefreshOutcome
+from claude_usage.application.ports import QuotaRefresher, RefreshOutcome
 from claude_usage.ui.app.presenter import QuotaView
 
 # Copy for the "?" help button beside Refresh. The warning must name the

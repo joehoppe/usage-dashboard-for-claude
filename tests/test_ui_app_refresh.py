@@ -5,7 +5,7 @@ imports the wx module (for the call_after default); no widget is created.
 
 import threading
 
-from claude_usage.infrastructure.claude_cli import RefreshOutcome
+from claude_usage.application.ports import RefreshOutcome
 from claude_usage.ui.app.refresh import (
     HELP_DIALOG_MESSAGE,
     HELP_DIALOG_TITLE,

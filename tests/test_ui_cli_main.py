@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from claude_usage.infrastructure.claude_cli import RefreshOutcome
+from claude_usage.application.ports import RefreshOutcome
 from claude_usage.ui.cli.main import build_parser, main
 
 FIXTURE = Path(__file__).parent / "fixtures" / "live_snapshot.json"

@@ -9,13 +9,10 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+from claude_usage.application.ports import QuotaRefresher, RefreshOutcome
 from claude_usage.application.usage import UsageService
 from claude_usage.domain.quota import QuotaSnapshot, QuotaUnavailable
-from claude_usage.infrastructure.claude_cli import (
-    ClaudeCliRefresher,
-    QuotaRefresher,
-    RefreshOutcome,
-)
+from claude_usage.infrastructure.claude_cli import ClaudeCliRefresher
 from claude_usage.infrastructure.claude_json import ClaudeJsonQuotaSource
 from claude_usage.infrastructure.clock import SystemClock
 from claude_usage.ui.cli.render import render

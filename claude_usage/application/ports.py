@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from enum import Enum
 from typing import Protocol
 
 from claude_usage.domain.quota import STALE_AFTER, QuotaReading, QuotaUnavailable
@@ -12,6 +13,20 @@ from claude_usage.domain.quota import STALE_AFTER, QuotaReading, QuotaUnavailabl
 class QuotaSource(Protocol):
     def read_quota(self) -> QuotaReading | QuotaUnavailable: ...
     def read_error_detail(self) -> str | None: ...
+
+
+class RefreshOutcome(Enum):
+    # The trailing comments are a column: each outcome against what produced it.
+    # fmt: off
+    REFRESHED = "refreshed"    # process exited 0
+    NOT_FOUND = "not_found"    # no claude executable resolved
+    TIMED_OUT = "timed_out"    # exceeded refresh_timeout_seconds
+    FAILED = "failed"          # non-zero exit, or the spawn itself failed
+    # fmt: on
+
+
+class QuotaRefresher(Protocol):
+    def refresh(self) -> RefreshOutcome: ...
 
 
 class Clock(Protocol):
