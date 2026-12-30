@@ -151,6 +151,7 @@ def test_without_refresh_flag_refresher_never_runs(capsys):
         RefreshOutcome.NOT_FOUND,
         RefreshOutcome.TIMED_OUT,
         RefreshOutcome.FAILED,
+        RefreshOutcome.NOT_UPDATED,
     ],
 )
 def test_refresh_failure_warns_and_still_renders(outcome, capsys):
@@ -161,6 +162,19 @@ def test_refresh_failure_warns_and_still_renders(outcome, capsys):
     out, err = capsys.readouterr()
     assert code == 0
     assert f"Refresh failed: {outcome.value} — showing cached data" in err
+    assert "Session (5hr)" in out
+
+
+def test_default_refresher_checks_the_file_named_by_path(capsys, monkeypatch):
+    # The runner claims success, but the fixture's fetch time never moves.
+    monkeypatch.setattr(
+        "claude_usage.ui.cli.main.ClaudeCliRefresher",
+        lambda: FakeRefresher(RefreshOutcome.REFRESHED),
+    )
+    code = main(["--path", str(FIXTURE), "--refresh"])
+    out, err = capsys.readouterr()
+    assert code == 0
+    assert "Refresh failed: not_updated — showing cached data" in err
     assert "Session (5hr)" in out
 
 

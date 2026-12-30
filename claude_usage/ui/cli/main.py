@@ -10,6 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from claude_usage.application.ports import QuotaRefresher, RefreshOutcome
+from claude_usage.application.refresh import RefreshQuota
 from claude_usage.application.usage import UsageService
 from claude_usage.domain.quota import QuotaSnapshot, QuotaUnavailable
 from claude_usage.infrastructure.claude_cli import ClaudeCliRefresher
@@ -90,11 +91,17 @@ def snapshot_to_dict(snapshot: QuotaSnapshot) -> dict:
 
 def main(
     argv: list[str] | None = None,
-    refresher_factory: Callable[[], QuotaRefresher] = ClaudeCliRefresher,
+    refresher_factory: Callable[[], QuotaRefresher] | None = None,
 ) -> int:
     args = build_parser().parse_args(argv)
     if args.refresh:
-        outcome = refresher_factory().refresh()
+        if refresher_factory is None:
+            refresher: QuotaRefresher = RefreshQuota(
+                ClaudeCliRefresher(), ClaudeJsonQuotaSource(args.path), SystemClock()
+            )
+        else:
+            refresher = refresher_factory()
+        outcome = refresher.refresh()
         if outcome is not RefreshOutcome.REFRESHED:
             print(
                 f"Refresh failed: {outcome.value} — showing cached data",
