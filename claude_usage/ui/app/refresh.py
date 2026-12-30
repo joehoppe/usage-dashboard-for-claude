@@ -37,6 +37,7 @@ _NOTICES: dict[RefreshOutcome, str | None] = {
     RefreshOutcome.NOT_FOUND: "Refresh failed: claude not found",
     RefreshOutcome.TIMED_OUT: "Refresh failed: timed out",
     RefreshOutcome.FAILED: "Refresh failed: claude exited with an error",
+    RefreshOutcome.NOT_UPDATED: "Refresh failed: quota not updated (logged out?)",
 }
 
 

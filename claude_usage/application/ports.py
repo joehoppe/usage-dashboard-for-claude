@@ -18,10 +18,11 @@ class QuotaSource(Protocol):
 class RefreshOutcome(Enum):
     # The trailing comments are a column: each outcome against what produced it.
     # fmt: off
-    REFRESHED = "refreshed"    # process exited 0
-    NOT_FOUND = "not_found"    # no claude executable resolved
-    TIMED_OUT = "timed_out"    # exceeded refresh_timeout_seconds
-    FAILED = "failed"          # non-zero exit, or the spawn itself failed
+    REFRESHED = "refreshed"      # process exited 0
+    NOT_FOUND = "not_found"      # no claude executable resolved
+    TIMED_OUT = "timed_out"      # exceeded refresh_timeout_seconds
+    FAILED = "failed"            # non-zero exit, or the spawn itself failed
+    NOT_UPDATED = "not_updated"  # exited 0 but fetchedAtMs did not advance
     # fmt: on
 
 

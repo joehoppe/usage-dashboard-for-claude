@@ -31,7 +31,12 @@ from claude_usage.ui.app.refresh import outcome_notice
 # Long enough for the window server to map and paint a new frame.
 _SETTLE_MS = 500
 
-_FAILURES = (RefreshOutcome.NOT_FOUND, RefreshOutcome.TIMED_OUT, RefreshOutcome.FAILED)
+_FAILURES = (
+    RefreshOutcome.NOT_FOUND,
+    RefreshOutcome.TIMED_OUT,
+    RefreshOutcome.FAILED,
+    RefreshOutcome.NOT_UPDATED,
+)
 
 
 def _bar(label: str, percent: int, severity: str, active: bool) -> BarView:

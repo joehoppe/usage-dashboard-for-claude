@@ -125,6 +125,9 @@ def test_outcome_notice_maps_failures_and_clears_success():
     assert outcome_notice(RefreshOutcome.NOT_FOUND) == "Refresh failed: claude not found"
     assert outcome_notice(RefreshOutcome.TIMED_OUT) == "Refresh failed: timed out"
     assert outcome_notice(RefreshOutcome.FAILED) == ("Refresh failed: claude exited with an error")
+    assert outcome_notice(RefreshOutcome.NOT_UPDATED) == (
+        "Refresh failed: quota not updated (logged out?)"
+    )
 
 
 def test_every_outcome_has_a_notice_entry():
